@@ -3,17 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>User Card</title>
     <link rel="stylesheet" href="index.css">
 </head>
 <body>
     <div class="card">
-        <img src="john.png" alt="User Image">
-        <h2>John Dee</h2>
-        <p>Male<p>
-        <button>Toggle User</button>
+        <img id="user-image" src="john.png" alt="John Doe">
+        <h2 id="user-name">John Doe</h2>
+        <p id="gender">Male</p>
+        <button id="toggle-user" type="button">Toggle User</button>
         <br><br>
-        <button>Random User</button>
+        <button id="random-user" type="button">Random User</button>
+        <p id="user-status" role="status" aria-live="polite"></p>
     </div>
     <script src="index.js"></script>
 </body>
