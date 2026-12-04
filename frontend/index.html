@@ -1,26 +1,142 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Card</title>
-    <link rel="stylesheet" href="index.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Observe — User Card</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
 </head>
 <body>
-    <div class="navbar">
-        <a href="/">Home</a>
-        <a href="">Ask Gemini</a>
-    </div>
+  <!-- Ambient Background Video (with fallback dark cosmic gradient) -->
+  <video id="hero-video" muted autoplay loop playsinline preload="auto"></video>
 
-    <div class="card">
-        <img id="user-image" src="john.png" alt="John Doe">
-        <h2 id="user-name">John Doe</h2>
-        <p id="gender">Male</p>
-        <button id="toggle-user" type="button">Toggle User</button>
-        <br><br>
-        <button id="random-user" type="button">Random User</button>
+  <div class="page-shell">
+    <!-- Liquid Glass Navbar -->
+    <nav class="navbar-wrap">
+      <div class="liquid-glass navbar">
+        <div class="nav-left">
+          <a href="index.html" class="brand">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://w3.org" width="24" height="24">
+              <path d="M4.21 16.5 A9 9 0 0 1 16.5 4.21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M16.5 4.21 A9 9 0 0 1 19.79 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="2.4 2.3"/>
+              <path d="M19.79 16.5 A9 9 0 0 1 4.21 16.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.01 4.7"/>
+              <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+            </svg>
+            <span>Observe</span>
+          </a>
+
+          <div class="nav-links">
+            <a href="index.html" class="active">Home</a>
+            <a href="ask-gemini.html">Ask Gemini</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+            <a href="codeforces-stats.html">Codeforces Stats</a>
+             <a href="leetcode-stats.html">LeetCode Stats</a>
+             <a href="manage-users.html">Manage Users</a>
+              <a href="quip-posts.html">Quip Posts</a>
+
+             </div>
+        </div>
+
+        <div class="nav-right">
+          <button id="voice-toggle" type="button" class="liquid-glass-circle voice-btn" title="Toggle Voice">
+            🔊
+          </button>
+          <a href="ask-gemini.html" class="btn-white">Ask Gemini</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- User Card -->
+    <main class="main-center">
+      <div class="liquid-glass card">
+        <div class="avatar-ring">
+          <img id="user-image" src="john.png" alt="John Doe">
+        </div>
+
+        <h1 id="user-name" class="serif-title">John Doe</h1>
+        <span id="gender" class="liquid-glass badge">Male</span>
+
+        <div class="btn-stack">
+          <button id="toggle-user" type="button" class="btn-white full-btn">Toggle User</button>
+          <button id="random-user" type="button" class="liquid-glass btn-glass full-btn">Random User</button>
+        </div>
+
         <p id="user-status" role="status" aria-live="polite"></p>
+      </div>
+    </main>
+
+    <!-- Bottom AI Links Row -->
+    <div class="social-row">
+      <a href="https://google.com" target="_blank" rel="noopener noreferrer" class="liquid-glass-circle social-btn" title="Gemini">✦</a>
+      <a href="https://claude.ai" target="_blank" rel="noopener noreferrer" class="liquid-glass-circle social-btn" title="Claude">◈</a>
+      <a href="https://chatgpt.com" target="_blank" rel="noopener noreferrer" class="liquid-glass-circle social-btn" title="ChatGPT">◎</a>
     </div>
-    <script src="index.js"></script>
-</body>
-</html>
+  </div>
+
+     <script>
+    const video = document.getElementById('hero-video');
+    video.src = "https://github.io";
+    video.playbackRate = 0.5;
+
+    const inputEl = document.getElementById('question-input');
+    const statusEl = document.getElementById('status-msg');
+
+    // Synchronous clipboard copy that works on file:// and https:// without failing
+    function copyTextSync(text) {
+      if (!text) return false;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      let success = false;
+      try {
+        success = document.execCommand('copy');
+      } catch (e) {
+        success = false;
+      }
+      document.body.removeChild(textarea);
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      return success;
+    }
+
+    function sendToAI(target) {
+      const query = inputEl.value.trim();
+
+      if (query) {
+        copyTextSync(query);
+      }
+
+      const urls = {
+        gemini: 'https://google.com',
+        claude: 'https://claude.ai',
+        chatgpt: 'https://chatgpt.com'
+      };
+
+      const names = {
+        gemini: 'Gemini',
+        claude: 'Claude',
+        chatgpt: 'ChatGPT'
+      };
+
+      statusEl.textContent = query
+        ? `✓ "${query}" copied! Press Ctrl+V (or Cmd+V) in ${names[target]}.`
+        : `Opening ${names[target]}...`;
+
+      window.open(urls[target], '_blank', 'noopener,noreferrer');
+    }
+
+    // Pressing Enter inside the input box launches Gemini by default
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendToAI('gemini');
+      }
+    });
+  </script>

@@ -1,50 +1,73 @@
-const users = [
-    { name: "John Doe", gender: "Male", image: "john.png" },
-    { name: "Cherish", gender: "Female", image: "jane.png" }
-];
+const userImage = document.getElementById("user-image");
+const userName = document.getElementById("user-name");
+const userGender = document.getElementById("gender");
+const userStatus = document.getElementById("user-status");
+const toggleBtn = document.getElementById("toggle-user");
+const randomBtn = document.getElementById("random-user");
+const voiceToggleBtn = document.getElementById("voice-toggle");
 
-let currentUserIndex = 0;
+let isJohn = true;
+let voiceEnabled = true;
 
-const image = document.getElementById("user-image");
-const name = document.getElementById("user-name");
-const gender = document.getElementById("gender");
-const status = document.getElementById("user-status");
-
-function showUser(user) {
-    image.src = user.image;
-    image.alt = user.name;
-    name.textContent = user.name;
-    gender.textContent = user.gender;
+// Voice announcement function
+function speakName(name) {
+  if (!voiceEnabled || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(name);
+  utterance.rate = 1.0;
+  utterance.pitch = 1.0;
+  window.speechSynthesis.speak(utterance);
 }
 
-document.getElementById("toggle-user").addEventListener("click", function () {
-    currentUserIndex = (currentUserIndex + 1) % users.length;
-    showUser(users[currentUserIndex]);
-    status.textContent = "";
+// 1. Toggle User (switches between John Doe and Jane Doe)
+toggleBtn.addEventListener("click", () => {
+  isJohn = !isJohn;
+  if (isJohn) {
+    userImage.src = "john.png";
+    userImage.alt = "John Doe";
+    userName.textContent = "John Doe";
+    userGender.textContent = "Male";
+  } else {
+    userImage.src = "jane.png";
+    userImage.alt = "Jane Doe";
+    userName.textContent = "Jane Doe";
+    userGender.textContent = "Female";
+  }
+  userStatus.textContent = `Switched to ${userName.textContent}`;
+  speakName(userName.textContent);
 });
 
-document.getElementById("random-user").addEventListener("click", async function () {
-    status.textContent = "";
+// 2. Random User (fetches live from randomuser.me API)
+randomBtn.addEventListener("click", async () => {
+  userStatus.textContent = "Fetching random user...";
+  try {
+    const response = await fetch("https://randomuser.me");
+    const data = await response.json();
+    const person = data.results[0];
 
-    try {
-        const response = await fetch("https://randomuser.me/api/");
-        if (!response.ok) {
-            throw new Error("Random user request failed: " + response.status);
-        }
+    const fullName = `${person.name.first} ${person.name.last}`;
+    const gender = person.gender.charAt(0).toUpperCase() + person.gender.slice(1);
+    const picture = person.picture.large;
 
-        const data = await response.json();
-        const user = data.results && data.results[0];
-        if (!user) {
-            throw new Error("The random user response was empty.");
-        }
+    userImage.src = picture;
+    userImage.alt = fullName;
+    userName.textContent = fullName;
+    userGender.textContent = gender;
+    userStatus.textContent = `Loaded ${fullName}`;
 
-        showUser({
-            name: user.name.first + " " + user.name.last,
-            gender: user.gender.charAt(0).toUpperCase() + user.gender.slice(1),
-            image: user.picture.large
-        });
-    } catch (error) {
-        console.error("Unable to load a random user.", error);
-        status.textContent = "Unable to load a random user. Please try again.";
-    }
+    // Speak the fetched random user's name
+    speakName(fullName);
+  } catch (error) {
+    userStatus.textContent = "Failed to load random user. Check your connection.";
+    console.error(error);
+  }
 });
+
+// 3. Voice Mute/Unmute Toggle
+if (voiceToggleBtn) {
+  voiceToggleBtn.addEventListener("click", () => {
+    voiceEnabled = !voiceEnabled;
+    voiceToggleBtn.textContent = voiceEnabled ? "🔊" : "🔇";
+    userStatus.textContent = voiceEnabled ? "Voice on" : "Voice muted";
+  });
+}
