@@ -37,7 +37,7 @@
     <!-- Main Ask AI Section -->
     <main class="main-center">
       <h1 class="serif-title hero-headline">Ask the <em>intelligence</em></h1>
-      <p class="hero-subline">Type your question below — ChatGPT runs it automatically, while Gemini &amp; Claude copy it ready to paste.</p>
+      <p class="hero-subline">Type your question below — launches directly in ChatGPT &amp; Claude, or copies ready for Gemini.</p>
 
       <!-- Input Pill -->
       <div class="liquid-glass prompt-pill">
@@ -47,15 +47,15 @@
         </a>
       </div>
 
-      <!-- Gemini & Claude Pills -->
+      <!-- Claude & Gemini Pills -->
       <div class="ai-row">
-        <a id="btn-gemini" href="https://google.com" target="_blank" rel="noopener noreferrer"
-           class="liquid-glass btn-glass" style="padding: 10px 22px; text-decoration: none;">
-          Ask Gemini
-        </a>
         <a id="btn-claude" href="https://claude.ai" target="_blank" rel="noopener noreferrer"
            class="liquid-glass btn-glass" style="padding: 10px 22px; text-decoration: none;">
           Ask Claude
+        </a>
+        <a id="btn-gemini" href="https://google.com" target="_blank" rel="noopener noreferrer"
+           class="liquid-glass btn-glass" style="padding: 10px 22px; text-decoration: none;">
+          Ask Gemini
         </a>
       </div>
 
@@ -81,15 +81,21 @@
     const btnClaude = document.getElementById('btn-claude');
     const btnGemini = document.getElementById('btn-gemini');
 
-    // Update ChatGPT's href live as you type so it carries over and runs your prompt
+    // Update both ChatGPT and Claude links live as you type
     inputEl.addEventListener('input', () => {
       const text = inputEl.value.trim();
+      const encoded = encodeURIComponent(text);
+
       btnChatGPT.href = text
-        ? `https://chatgpt.com?q=${encodeURIComponent(text)}`
+        ? `https://chatgpt.com?hints=search&q=${encoded}`
         : 'https://chatgpt.com';
+
+      btnClaude.href = text
+        ? `https://claude.ai?q=${encoded}`
+        : 'https://claude.ai';
     });
 
-    // Pressing Enter inside the input box immediately opens ChatGPT with your prompt
+    // Pressing Enter inside the input box launches ChatGPT
     inputEl.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
@@ -99,6 +105,9 @@
 
     function copyText(text) {
       if (!text) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
       const temp = document.createElement('textarea');
       temp.value = text;
       temp.style.position = 'fixed';
@@ -112,24 +121,23 @@
     btnChatGPT.addEventListener('click', () => {
       const text = inputEl.value.trim();
       if (text) copyText(text);
-      statusEl.textContent = text
-        ? `✓ Launching ChatGPT with "${text}"...`
-        : 'Opening ChatGPT...';
+      statusEl.textContent = text ? `✓ Running "${text}" in ChatGPT...` : 'Opening ChatGPT...';
     });
 
-    [
-      { el: btnClaude, name: 'Claude' },
-      { el: btnGemini, name: 'Gemini' }
-    ].forEach(({ el, name }) => {
-      el.addEventListener('click', () => {
-        const text = inputEl.value.trim();
-        if (!text) {
-          statusEl.textContent = `Opening ${name}...`;
-          return;
-        }
-        copyText(text);
-        statusEl.textContent = `✓ Copied "${text}" — press Ctrl+V (or Cmd+V) in ${name}!`;
-      });
+    btnClaude.addEventListener('click', () => {
+      const text = inputEl.value.trim();
+      if (text) copyText(text);
+      statusEl.textContent = text ? `✓ Sending "${text}" to Claude...` : 'Opening Claude...';
+    });
+
+    btnGemini.addEventListener('click', () => {
+      const text = inputEl.value.trim();
+      if (!text) {
+        statusEl.textContent = 'Opening Gemini...';
+        return;
+      }
+      copyText(text);
+      statusEl.textContent = `✓ Copied "${text}" — press Ctrl+V (or Cmd+V) in Gemini!`;
     });
   </script>
 </body>
